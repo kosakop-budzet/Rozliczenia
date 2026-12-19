@@ -10,7 +10,7 @@ i Google Apps Script. Dzięki niej aplikację można zainstalować na telefonie 
 |---|---|
 | `index.html` | ładowacz: pyta raz o adres wdrożenia Apps Script (zostaje tylko na urządzeniu), pobiera kod aplikacji przez ukrytą ramkę z Apps Script („most”), zapisuje go w IndexedDB i uruchamia |
 | `sw.js` | service worker – trzyma na urządzeniu pliki powłoki, żeby start działał offline |
-| `manifest.webmanifest` | nazwa, ikony, tryb pełnoekranowy |
+| `manifest.webmanifest` | nazwa, ikony, tryb okna aplikacji; na komputerze ponowne uruchomienie przenosi do otwartego okna (`launch_handler`) zamiast otwierać drugie |
 | `ikona-*.png`, `ikony.js` | ikony i skrypt, który je rysuje (`node ikony.js`) |
 
 ## Jak to działa
