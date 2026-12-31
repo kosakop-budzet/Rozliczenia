@@ -10,6 +10,20 @@
   "orientation": "any",
   "launch_handler": { "client_mode": "focus-existing" },
   "categories": ["finance", "productivity"],
+  "share_target": {
+    "action": "udostepnij",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "pliki",
+          "accept": ["image/*", "application/pdf", "text/csv", "text/comma-separated-values", "application/csv",
+            "application/vnd.ms-excel", "application/octet-stream", ".pdf", ".csv"]
+        }
+      ]
+    }
+  },
   "background_color": "#f4f1ec",
   "theme_color": "#f4f1ec",
   "icons": [

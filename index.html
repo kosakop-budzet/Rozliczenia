@@ -55,6 +55,9 @@
     <p class="szary">Adres wdrożenia Apps Script kończy się na <b>/exec</b>. Wklejasz go raz – zostaje tylko na tym urządzeniu.</p>
     <button class="glowny" type="submit">Zapisz i uruchom</button>
   </form>
+  <div id="po-udostepnieniu" hidden>
+    <button class="glowny" id="otworz" type="button">Otwórz aplikację</button>
+  </div>
   <div id="akcje" hidden>
     <button class="glowny" id="zaloguj" type="button">Zaloguj się do Google</button>
     <button id="ponow" type="button">Spróbuj ponownie</button>
@@ -190,6 +193,27 @@
     }, 30000);
     window.addEventListener('message', sluchacz);
     document.body.appendChild(f);
+  }
+
+  // „Udostępnij → Budżet” (od 31.12.2026): service worker nie przyjął pliku – mówimy dlaczego, zanim ruszy aplikacja (także
+  // starsza wersja, która o udostępnianiu nie wie). Z adresu bierzemy tylko kod z tej listy, żadnego tekstu.
+  var PONOWNIE = ' Oryginał jest tam, skąd był udostępniany.';
+  var NIE_PRZYJETO = {
+    bezklucza: poprawnyAdres(localStorage.getItem(KLUCZ))
+      ? 'Plik nie został przyjęty: ta aplikacja jeszcze nie umie odbierać udostępnionych plików. Otwórz ją z internetem, odblokuj, poczekaj chwilę, zamknij i otwórz jeszcze raz – potem udostępnij plik ponownie.'
+      : 'Plik nie został przyjęty: najpierw połącz aplikację z arkuszem, potem udostępnij plik ponownie.',
+    pusto: 'Nie dotarł żaden plik. Udostępnij zdjęcie, PDF albo wyciąg CSV.' + PONOWNIE,
+    duzy: 'Plik nie został przyjęty: jest za duży (najwyżej 25 MB).' + PONOWNIE,
+    pelno: 'Plik nie został przyjęty: w aplikacji czeka już 10 udostępnionych plików. Otwórz ją i zapisz je albo odrzuć.' + PONOWNIE,
+    zapis: 'Plik nie został przyjęty: nie udało się go zapisać na urządzeniu (może brakuje miejsca). Spróbuj jeszcze raz.' + PONOWNIE
+  };
+  var wynik = new URLSearchParams(location.search).get('udostepnione');
+  if (Object.prototype.hasOwnProperty.call(NIE_PRZYJETO, wynik)) {
+    info(NIE_PRZYJETO[wynik], true);
+    $('po-udostepnieniu').hidden = false;
+    $('otworz').addEventListener('click', function () { location.replace(location.pathname); });
+    $('otworz').focus();
+    return;
   }
 
   var adres = localStorage.getItem(KLUCZ);

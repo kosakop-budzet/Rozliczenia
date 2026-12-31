@@ -9,8 +9,8 @@ i Google Apps Script. Dzięki niej aplikację można zainstalować na telefonie 
 | Plik | Co robi |
 |---|---|
 | `index.html` | ładowacz: pyta raz o adres wdrożenia Apps Script (zostaje tylko na urządzeniu), pobiera kod aplikacji przez ukrytą ramkę z Apps Script („most”), zapisuje go w IndexedDB i uruchamia |
-| `sw.js` | service worker – trzyma na urządzeniu pliki powłoki, żeby start działał offline |
-| `manifest.webmanifest` | nazwa, ikony, tryb okna aplikacji; na komputerze ponowne uruchomienie przenosi do otwartego okna (`launch_handler`) zamiast otwierać drugie |
+| `sw.js` | service worker – trzyma na urządzeniu pliki powłoki, żeby start działał offline; odbiera pliki z „Udostępnij → Budżet” |
+| `manifest.webmanifest` | nazwa, ikony, tryb okna aplikacji; na komputerze ponowne uruchomienie przenosi do otwartego okna (`launch_handler`) zamiast otwierać drugie; `share_target` – „Budżet” na liście „Udostępnij” (Android) |
 | `ikona-*.png`, `ikony.js` | ikony i skrypt, który je rysuje (`node ikony.js`) |
 
 ## Jak to działa
@@ -22,7 +22,15 @@ i Google Apps Script. Dzięki niej aplikację można zainstalować na telefonie 
 4. Aktualizacje aplikacji przychodzą z Apps Script (nowa wersja wdrożenia) – to repozytorium zmienia się
    tylko przy zmianie powłoki. Po zmianie któregoś pliku tutaj podbij `WERSJA` w `sw.js`.
 
+5. „Udostępnij → Budżet”: zdjęcie, PDF albo CSV z innej aplikacji przychodzi jako POST na `udostepnij`. Service worker
+   szyfruje plik i odkłada go w IndexedDB, a otwiera go dopiero odblokowana aplikacja. Gdy aplikacja nie jest ustawiona
+   albo jest w starszej wersji, plik nie jest czytany, a strona mówi, co zrobić.
+
 ## Bezpieczeństwo
+- **Udostępnione pliki** nie idą do sieci, gdy działa service worker, i nigdy nie leżą jawnie na urządzeniu: AES-GCM z osobnym
+  kluczem na plik, owiniętym kluczem publicznym aplikacji (RSA-OAEP). Limity: 10 plików, 25 MB na plik, 24 godziny.
+  Bez service workera (np. tuż po wyczyszczeniu danych przeglądarki) żądanie z plikiem trafiłoby na GitHub Pages, które
+  je odrzuca (405).
 - **Content-Security-Policy** (meta w `index.html`, ta sama wstawiana do kodu aplikacji): skrypty, style, obrazy
   i połączenia tylko z tej strony, ramka tylko `https://script.google.com` – żadnych zasobów z obcych domen.
 - Ładowacz przyjmuje kod aplikacji tylko od ramki mostu (sprawdza nadawcę i domenę Google) i odpowiada tylko
